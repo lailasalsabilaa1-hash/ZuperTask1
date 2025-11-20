@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuperTask Dashboard</title>
+
+<style>
+:root{
+  --denim:#5a65d6;
+  --pink:#ffd5e8;
+  --sage:#ccdfcb;
+  --cream:#f7f7f7;
+  --lavender:#e2d6ff;
+}
+
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:var(--cream);
+}
+
+.topbar{
+  background:var(--denim);
+  color:white;
+  padding:20px;
+  text-align:center;
+  font-size:26px;
+  font-weight:700;
+}
+
+.container{
+  padding:20px;
+}
+
+.menu-btn{
+  display:block;
+  width:100%;
+  padding:18px;
+  margin:10px 0;
+  background:white;
+  color:#333;
+  text-decoration:none;
+  border-radius:15px;
+  font-size:18px;
+  font-weight:600;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  transition:0.2s;
+}
+
+.menu-btn:hover{
+  background:var(--lavender);
+}
+
+.footer{
+  text-align:center;
+  padding:20px;
+  color:#555;
+  font-size:14px;
+  margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">ZuperTask • Dashboard</div>
+
+<div class="container">
+
+    <a class="menu-btn" href="materi-search.html">📚 Cari Materi Otomatis</a>
+    <a class="menu-btn" href="canva-templates.html">🎨 Template Canva (Logo & Poster)</a>
+    <a class="menu-btn" href="presentation-maker.html">📄 Buat Presentasi (PDF Otomatis)</a>
+    <a class="menu-btn" href="history.html">🕘 History Belajar</a>
+    <a class="menu-btn" href="your mood today">😍 bagaimana mood anda hari ini? </a>
+
+</div>
+
+<div class="footer">
+    © 2025 ZuperTask • Mode Tema A (Pelajar Pastel)
+</div>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuperTask - Cari Materi</title>
+
+<style>
+:root{
+  --denim:#5a65d6;
+  --pink:#ffd5e8;
+  --sage:#ccdfcb;
+  --cream:#f7f7f7;
+  --lavender:#e2d6ff;
+}
+
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:var(--cream);
+}
+
+.topbar{
+  background:var(--denim);
+  color:white;
+  padding:18px;
+  text-align:center;
+  font-size:22px;
+  font-weight:700;
+}
+
+.container{
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:18px;
+  border-radius:15px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom:15px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin:6px 0 15px 0;
+  border-radius:12px;
+  border:1px solid #ccc;
+  font-family:inherit;
+}
+
+button{
+  padding:12px 16px;
+  border:none;
+  border-radius:12px;
+  background:var(--pink);
+  color:#333;
+  cursor:pointer;
+  font-weight:600;
+  margin-top:5px;
+}
+
+button:hover{
+  background:var(--lavender);
+}
+
+.subject-btn{
+  display:block;
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  margin:8px 0;
+  font-weight:600;
+  color:#333;
+  text-decoration:none;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.subject-btn:hover{
+  background:var(--sage);
+}
+
+#resultBox{
+  white-space:pre-line;
+  line-height:1.5;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">📚 Cari Materi Pelajaran</div>
+
+<div class="container">
+
+  <div class="card">
+      <h3>🔍 Cari Materi</h3>
+      <input id="searchInput" placeholder="Contoh: Sistem Pencernaan, Revolusi Industri">
+      <button onclick="searchMateri()">Cari</button>
+  </div>
+
+  <div class="card">
+      <h3>✨ Rekomendasi Materi</h3>
+      <a class="subject-btn" onclick="quick('Sistem Pencernaan')">Sistem Pencernaan</a>
+      <a class="subject-btn" onclick="quick('Fotosintesis')">Fotosintesis</a>
+      <a class="subject-btn" onclick="quick('Revolusi Industri')">Revolusi Industri</a>
+      <a class="subject-btn" onclick="quick('Perang Dunia 2')">Perang Dunia 2</a>
+      <a class="subject-btn" onclick="quick('Teks Eksplanasi')">Teks Eksplanasi</a>
+      <a class="subject-btn" onclick="quick('Pythagoras')">Pythagoras</a>
+  </div>
+
+  <div id="result" class="card" style="display:none;">
+      <h3>📄 Hasil Materi</h3>
+      <div id="resultTitle" style="font-weight:600;font-size:18px;margin-bottom:10px;"></div>
+      <div id="resultBox"></div>
+      <button onclick="saveToHistory()">Simpan ke History</button>
+  </div>
+
+</div>
+
+<script>
+// ======== Cari materi dari Wikipedia ==========
+async function fetchSummary(q){
+    try{
+        const res = await fetch("https://id.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(q));
+        if(!res.ok) throw new Error('not found');
+        const data = await res.json();
+        return data.extract || "Materi tidak ditemukan.";
+    }catch(e){
+        return "Materi tidak ditemukan atau tidak tersedia.";
+    }
+}
+
+// ======== Klik rekomendasi ==========
+function quick(text){
+    document.getElementById('searchInput').value = text;
+    searchMateri();
+}
+
+// ======== Cari tombol utama ==========
+async function searchMateri(){
+    const q = document.getElementById('searchInput').value.trim();
+    if(!q){ alert("Masukkan materi dulu 😎"); return; }
+
+    const summary = await fetchSummary(q);
+
+    document.getElementById('resultTitle').innerText = q;
+    document.getElementById('resultBox').innerText = summary;
+
+    document.getElementById('result').style.display = "block";
+
+    // simpan terakhir dibaca untuk fitur presentasi
+    localStorage.setItem("zupertask_last_materi_title", q);
+    localStorage.setItem("zupertask_last_materi_text", summary);
+}
+
+// ======== Simpan ke History ==========
+function saveToHistory(){
+    const title = document.getElementById('resultTitle').innerText;
+    const content = document.getElementById('resultBox').innerText;
+
+    if(!title){ alert("Belum ada materi disimpan."); return; }
+
+    let history = JSON.parse(localStorage.getItem("zupertask_history")) || [];
+    history.unshift({
+        type:"Materi",
+        title:title,
+        date:new Date().toLocaleString(),
+        content:content
+    });
+
+    localStorage.setItem("zupertask_history", JSON.stringify(history));
+    alert("Berhasil disimpan ke history!");
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuperTask - Template Canva</title>
+
+<style>
+:root{
+  --denim:#5a65d6;
+  --pink:#ffd5e8;
+  --sage:#ccdfcb;
+  --cream:#f7f7f7;
+  --lavender:#e2d6ff;
+}
+
+body{
+  margin:0;
+  background:var(--cream);
+  font-family:'Poppins',sans-serif;
+}
+
+.topbar{
+  background:var(--denim);
+  color:white;
+  padding:18px;
+  text-align:center;
+  font-size:22px;
+  font-weight:700;
+}
+
+.container{
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:18px;
+  margin-bottom:15px;
+  border-radius:18px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+.template-btn{
+  display:block;
+  padding:14px;
+  margin:8px 0;
+  background:white;
+  border-radius:12px;
+  font-weight:600;
+  color:#333;
+  text-decoration:none;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.template-btn:hover{
+  background:var(--lavender);
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">🎨 Template Canva</div>
+
+<div class="container">
+
+  <div class="card">
+      <h3>✨ Pilih Template Logo & Poster</h3>
+      <p style="color:#444;font-size:14px;margin-bottom:10px;">
+        Klik salah satu template Canva untuk membuka desain dan mengedit secara langsung.
+      </p>
+
+      <a class="template-btn" href="https://www.canva.com/templates/logos/" target="_blank">Logo — Semua Kategori</a>
+      <a class="template-btn" href="https://www.canva.com/templates/posters/" target="_blank">Poster — Semua Kategori</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=school%20logo" target="_blank">Logo Sekolah / Ekskul</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=student%20poster" target="_blank">Poster untuk Siswa</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=announcement%20poster" target="_blank">Poster Pengumuman Sekolah</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=minimalist%20logo" target="_blank">Logo Minimalis</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=pastel%20poster" target="_blank">Poster Pastel Aesthetic</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=education%20poster" target="_blank">Poster Tema Pendidikan</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=club%20logo" target="_blank">Logo Klub / Ekstrakurikuler</a>
+  </div>
+
+  <div class="card">
+      <h3>📚 Template Berdasarkan Mapel</h3>
+
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=science%20poster" target="_blank">Sains / IPA</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=math%20poster" target="_blank">Matematika</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=history%20poster" target="_blank">Sejarah</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=language%20poster" target="_blank">Bahasa</a>
+      <a class="template-btn" href="https://www.canva.com/templates/search/?query=art%20poster" target="_blank">Seni Budaya</a>
+  </div>
+
+  <div class="card">
+      <h3>🎀 Tips Desain Cepat</h3>
+      <ul style="padding-left:20px;line-height:1.6;">
+        <li>Pilih template yang warna dasarnya mirip dengan tema materi.</li>
+        <li>Gunakan ikon sederhana: buku, pensil, lampu ide, topi wisuda.</li>
+        <li>Font yang rapi: Poppins, Inter, Montserrat.</li>
+        <li>Gunakan warna pastel: pink lembut, lavender, biru muda.</li>
+        <li>Simpan sebagai PNG untuk presentasi atau cetak.</li>
+      </ul>
+  </div>
+
+</div>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuperTask - History</title>
+<style>
+:root{
+  --denim:#5a65d6;
+  --pink:#ffd5e8;
+  --sage:#ccdfcb;
+  --cream:#f7f7f7;
+  --lavender:#e2d6ff;
+}
+body{
+  font-family:'Poppins',sans-serif;
+  margin:0;
+  padding:0;
+  background:var(--cream);
+}
+.topbar{
+  background:var(--denim);
+  color:white;
+  padding:20px;
+  text-align:center;
+  font-size:22px;
+  font-weight:700;
+}
+.container{padding:20px;}
+.card{
+  background:white;
+  padding:15px;
+  margin:15px 0;
+  border-radius:20px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:12px;
+  background:var(--pink);
+  color:#333;
+  cursor:pointer;
+  margin:5px 0;
+  font-weight:600;
+}
+</style>
+</head>
+<body>
+<div class="topbar">📚 History Materi & Presentasi</div>
+<div class="container">
+
+<button onclick="clearHistory()">Hapus Semua History</button>
+<div id="historyList"></div>
+
+</div>
+
+<script>
+function saveHistory(type,title,content){
+  let history = JSON.parse(localStorage.getItem('zupertask_history')) || [];
+  history.unshift({type:type,title:title,date:new Date().toLocaleString(),content:content});
+  localStorage.setItem('zupertask_history',JSON.stringify(history));
+}
+
+function loadHistory(){
+  let history = JSON.parse(localStorage.getItem('zupertask_history')) || [];
+  let container = document.getElementById('historyList');
+
+  if(history.length === 0){
+    container.innerHTML = "<p>Belum ada history 😎</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  history.forEach(item =>{
+    let div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <strong>${item.type}</strong> — ${item.title}<br>
+      <em>${item.date}</em><br>
+      <p>${item.content.substring(0,200)}${item.content.length>200?"...":""}</p>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function clearHistory(){
+  if(confirm("Yakin mau hapus semua history?")){
+    localStorage.removeItem('zupertask_history');
+    loadHistory();
+  }
+}
+
+loadHistory();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor Stiker, Emoji & Mood</title>
+
+<style>
+body{
+  font-family:'Poppins',sans-serif;margin:0;padding:20px;background:#f5f5f5;
+}
+.toolbar{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+button{
+  padding:10px 18px;border:none;border-radius:10px;
+  background:#ffd5e8;color:#333;cursor:pointer;font-weight:600;
+}
+
+.panel{
+  background:white;padding:12px;border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  width:260px;margin-bottom:10px;
+}
+.hidden{display:none}
+
+.sticker-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.sticker-grid img{width:70px;cursor:pointer;border-radius:8px;}
+
+.editor{
+  background:white;padding:20px;min-height:300px;
+  border-radius:12px;border:2px solid #ddd;position:relative;
+}
+
+.sticker-draggable{
+  position:absolute;cursor:move;width:120px;
+}
+.resize-handle{
+  width:14px;height:14px;background:#444;position:absolute;
+  bottom:0;right:0;cursor:se-resize;
+}
+
+#emojiList span{
+  font-size:26px;padding:8px;cursor:pointer;
+}
+
+.mood-item{
+  padding:10px;border-radius:10px;background:#eee;
+  margin:5px 0;cursor:pointer;display:flex;gap:10px;align-items:center;
+}
+.mood-item:hover{background:#ddd;}
+
+.mood-badge{
+  display:inline-block;padding:6px 12px;border-radius:20px;
+  font-weight:600;font-size:14px;margin-bottom:10px;
+}
+
+.m1{background:#ffde59;} /* Senang */
+.m2{background:#8ecaff;} /* Sedih */
+.m3{background:#a8ffb5;} /* Semangat */
+.m4{background:#ff9aa2;} /* Stres */
+.m5{background:#d8d8d8;} /* Capek */
+.m6{background:#e5e5e5;} /* Netral */
+</style>
+</head>
+
+<body>
+
+<div class="toolbar">
+  <button onclick="toggleStickerPanel()">🖼️ Stiker</button>
+  <button onclick="toggleEmojiPanel()">😊 Emoji</button>
+  <button onclick="toggleMoodPanel()">🎭 Mood Anda?</button>
+</div>
+
+<!-- PANEL MOOD -->
+<div id="moodPanel" class="panel hidden">
+  <h3>Pilih Mood Hari Ini</h3>
+
+  <div class="mood-item" onclick="setMood('Senang','m1','😄')">😄 Senang</div>
+  <div class="mood-item" onclick="setMood('Sedih','m2','😢')">😢 Sedih</div>
+  <div class="mood-item" onclick="setMood('Semangat','m3','💪')">💪 Semangat</div>
+  <div class="mood-item" onclick="setMood('Stres','m4','😫')">😫 Stres</div>
+  <div class="mood-item" onclick="setMood('Capek','m5','😴')">😴 Capek</div>
+  <div class="mood-item" onclick="setMood('Netral','m6','🙂')">🙂 Netral</div>
+</div>
+
+<!-- PANEL STIKER -->
+<div id="stickerPanel" class="panel hidden">
+  <h3>Pilih Stiker</h3>
+  <div class="sticker-grid">
+    <img src="https://i.imgur.com/8QfgyQf.png" class="stickerItem">
+    <img src="https://i.imgur.com/2yaf2KJ.png" class="stickerItem">
+    <img src="https://i.imgur.com/Zm8t6pU.png" class="stickerItem">
+  </div>
+</div>
+
+<!-- PANEL EMOJI -->
+<div id="emojiPanel" class="panel hidden">
+  <h3>Emoji</h3>
+  <div id="emojiList"></div>
+</div>
+
+<!-- EDITOR -->
+<div id="editor" contentEditable="true" class="editor">
+  <p><i>Mulai ketik materi di sini...</i></p>
+</div>
+
+<script>
+// ---------------- TOGGLE PANEL ----------------
+function toggleStickerPanel(){ hideAllPanels(); document.getElementById("stickerPanel").classList.toggle("hidden"); }
+function toggleEmojiPanel(){ hideAllPanels(); document.getElementById("emojiPanel").classList.toggle("hidden"); }
+function toggleMoodPanel(){ hideAllPanels(); document.getElementById("moodPanel").classList.toggle("hidden"); }
+
+function hideAllPanels(){
+  document.getElementById("stickerPanel").classList.add("hidden");
+  document.getElementById("emojiPanel").classList.add("hidden");
+  document.getElementById("moodPanel").classList.add("hidden");
+}
+
+// ---------------- EMOJI PICKER ----------------
+const emojis = ["😀","😁","😂","🤣","😊","😍","😎","😡","🤩","😴","🤯","😱","✨","🔥","💀","❤️"];
+let emojiList = document.getElementById("emojiList");
+
+emojis.forEach(e=>{
+  let span=document.createElement("span");
+  span.textContent=e;
+  span.onclick=()=>insertEmoji(e);
+  emojiList.appendChild(span);
+});
+
+function insertEmoji(e){
+  let editor=document.getElementById("editor");
+  editor.focus();
+  document.execCommand("insertText",false,e);
+}
+
+// ---------------- ADD STICKER ----------------
+document.querySelectorAll(".stickerItem").forEach(img=>{
+  img.addEventListener("click",()=>addSticker(img.src));
+});
+
+function addSticker(src){
+  let editor=document.getElementById("editor");
+  let sticker=document.createElement("img");
+
+  sticker.src=src;
+  sticker.className="sticker-draggable";
+  sticker.style.top="30px"; 
+  sticker.style.left="30px";
+
+  let handle=document.createElement("div");
+  handle.className="resize-handle";
+  sticker.appendChild(handle);
+
+  editor.appendChild(sticker);
+
+  enableDrag(sticker);
+  enableResize(sticker,handle);
+}
+
+// ---------------- DRAG ----------------
+function enableDrag(el){
+  let offsetX,offsetY;
+  el.onmousedown=function(e){
+    if(e.target.className==="resize-handle") return;
+
+    offsetX=e.clientX-el.offsetLeft;
+    offsetY=e.clientY-el.offsetTop;
+
+    function move(ev){
+      el.style.left=(ev.clientX-offsetX)+"px";
+      el.style.top=(ev.clientY-offsetY)+"px";
+    }
+    document.onmousemove=move;
+    document.onmouseup=()=>document.onmousemove=null;
+  };
+}
+
+// ---------------- RESIZE ----------------
+function enableResize(el,handle){
+  handle.onmousedown=function(e){
+    e.stopPropagation();
+    let startX=e.clientX;
+    let startW=el.offsetWidth;
+
+    function resize(ev){
+      el.style.width=(startW+(ev.clientX-startX))+"px";
+    }
+    document.onmousemove=resize;
+    document.onmouseup=()=>document.onmousemove=null;
+  };
+}
+
+// ---------------- MOOD FEATURE ----------------
+function setMood(text,cls,emoji){
+  let editor=document.getElementById("editor");
+  let badge=document.createElement("span");
+
+  badge.className="mood-badge "+cls;
+  badge.textContent=emoji+" Mood: "+text;
+
+  editor.prepend(badge);
+  hideAllPanels();
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuperTask - Bantuan & FAQ</title>
+<style>
+:root{
+  --denim:#5a65d6;
+  --pink:#ffd5e8;
+  --sage:#ccdfcb;
+  --cream:#f7f7f7;
+  --lavender:#e2d6ff;
+}
+body{
+  margin:0;
+  padding:0;
+  background:var(--cream);
+  font-family:'Poppins',sans-serif;
+}
+.topbar{
+  background:var(--denim);
+  color:white;
+  padding:20px;
+  text-align:center;
+  font-size:22px;
+  font-weight:700;
+}
+.container{
+  padding:20px;
+}
+.card{
+  background:white;
+  padding:15px;
+  margin:15px 0;
+  border-radius:20px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+.faq-item{
+  margin-bottom:15px;
+}
+.faq-q{
+  font-weight:700;
+  cursor:pointer;
+  padding:10px;
+  background:var(--lavender);
+  border-radius:12px;
+}
+.faq-a{
+  display:none;
+  padding:10px;
+  background:white;
+  border-radius:12px;
+  margin-top:5px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+<body>
+<div class="topbar">❓ Bantuan & FAQ</div>
+<div class="container">
+
+<div class="card">
+<h2>📘 Panduan Penggunaan</h2>
+<p>Halaman ini berisi panduan lengkap menggunakan seluruh fitur ZuperTask.</p>
+</div>
+
+<div class="card">
+<h2>❓ Frequently Asked Questions</h2>
+
+<div class="faq-item">
+  <div class="faq-q">🔎 Bagaimana cara mencari materi otomatis?</div>
+  <div class="faq-a">Masuk ke menu "Cari Materi", masukkan judul bab atau mata pelajaran, lalu sistem akan menghasilkan materi otomatis.</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">📄 Bagaimana membuat presentasi otomatis?</div>
+  <div class="faq-a">Di halaman Presentasi, masukkan judul materi dan isi pembahasan. Sistem akan membuat slide otomatis yang dapat kamu download.</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">🖼️ Di mana saya menemukan template Canva?</div>
+  <div class="faq-a">Buka menu "Template Canva" untuk melihat koleksi template logo, poster, dan desain lainnya.</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">📚 Apa fungsi halaman History?</div>
+  <div class="faq-a">Semua materi dan presentasi yang pernah kamu buat akan tersimpan otomatis di halaman History.</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">🗑️ Bagaimana cara menghapus history?</div>
+  <div class="faq-a">Masuk ke halaman History dan tekan tombol "Hapus Semua History".</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">⚠ Materi tidak muncul atau error?</div>
+  <div class="faq-a">Pastikan browser tidak memblokir localStorage. Kamu juga bisa menekan F12 → Console untuk melihat pesan error.</div>
+</div>
+
+</div>
+</div>
+
+<script>
+document.querySelectorAll('.faq-q').forEach(q=>{
+  q.addEventListener('click',()=>{
+    let a = q.nextElementSibling;
+    a.style.display = a.style.display === 'block' ? 'none':'block';
+  });
+});
+</script>
+
+</body>
+</html>
